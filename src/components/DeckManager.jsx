@@ -54,7 +54,7 @@ export default function DeckManager({ cards, onAdd, onDelete, t }) {
         />
         <button
           type="submit"
-          className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 dark:hover:bg-indigo-500"
+          className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition active:scale-95 active:transition-transform active:duration-100 hover:bg-indigo-700 dark:hover:bg-indigo-500"
         >
           {added ? t.addedBtn : t.addBtn}
         </button>
@@ -64,13 +64,14 @@ export default function DeckManager({ cards, onAdd, onDelete, t }) {
         <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-200">
           {t.deckTitle} ({cards.length})
         </h2>
-        <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto">
-          {cards.map((card) => {
+        <ul className="no-scrollbar flex max-h-72 flex-col gap-2 overflow-y-auto">
+          {cards.map((card, i) => {
             const cardFrontDir = directionFor(card.front);
             return (
               <li
                 key={card.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700"
+                className="animate-fade-in-up flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700"
+                style={{ animationDelay: `${Math.min(i * 30, 300)}ms` }}
               >
                 <p
                   className={`min-w-0 truncate text-sm text-slate-700 dark:text-slate-300 ${
@@ -84,7 +85,7 @@ export default function DeckManager({ cards, onAdd, onDelete, t }) {
                   type="button"
                   onClick={() => onDelete(card.id)}
                   aria-label={t.delete}
-                  className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30"
+                  className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-red-600 transition active:scale-95 active:transition-transform active:duration-100 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30"
                 >
                   {t.delete}
                 </button>

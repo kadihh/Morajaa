@@ -1,0 +1,20 @@
+{
+  "name": "Morajaa · Flashcard Review",
+  "short_name": "Morajaa",
+  "description": "A bilingual flashcard review app with Arabic-English support",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "ar",
+  "dir": "rtl"
+}

@@ -1,5 +1,5 @@
 const BASE =
-  "rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40";
+  "rounded-lg px-4 py-2 text-sm font-medium transition active:scale-95 active:transition-transform active:duration-100 disabled:cursor-not-allowed disabled:opacity-40";
 
 export default function StudyControls({ onPrev, onNext, onShuffle, disabled, t }) {
   return (

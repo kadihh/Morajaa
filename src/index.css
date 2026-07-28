@@ -26,8 +26,25 @@
   }
 }
 
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .flip-card {
-    transition: none;
+  .flip-card,
+  .animate-fade-in-up,
+  .animate-slide-in-right {
+    animation: none !important;
+    transition: none !important;
   }
 }

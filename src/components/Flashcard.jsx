@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { directionFor } from "../utils/rtl.js";
 
-export default function Flashcard({ card, t }) {
+export default function Flashcard({ card, t, onNext, onPrev }) {
   const [flipped, setFlipped] = useState(false);
+  const touchRef = useRef({ x: 0, y: 0 });
 
   if (!card) return null;
 
@@ -18,12 +19,40 @@ export default function Flashcard({ card, t }) {
     }
   };
 
+  const onTouchStart = (e) => {
+    const touch = e.touches[0];
+    touchRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const onTouchEnd = (e) => {
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - touchRef.current.x;
+    const dy = touch.clientY - touchRef.current.y;
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
+
+    if (absDx < 50 && absDy < 50) return;
+
+    if (absDx > absDy) {
+      if (absDx > 50 && absDy < 40) {
+        if (dx < 0) onNext?.();
+        else onPrev?.();
+      }
+    } else {
+      if (absDy > 50 && absDx < 40) {
+        handleFlip();
+      }
+    }
+  };
+
   return (
-    <div className="flip-scene w-full max-w-xl">
+    <div className="flip-scene w-full max-w-xl animate-fade-in-up">
       <button
         type="button"
         onClick={handleFlip}
         onKeyDown={handleKeyDown}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
         aria-label={t.flashcardLabel(card.front)}
         className={`flip-card relative block h-64 w-full cursor-pointer rounded-2xl shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
           flipped ? "is-flipped" : ""

@@ -128,7 +128,15 @@ export default function App() {
 
       <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 lg:flex-row">
         <section className="flex flex-1 flex-col items-center gap-6">
-          {current && <Flashcard key={current.id} card={current} t={t} />}
+          {current && (
+            <Flashcard
+              key={current.id}
+              card={current}
+              t={t}
+              onNext={goNext}
+              onPrev={goPrev}
+            />
+          )}
           <ProgressBar current={index + 1} total={deck.length} t={t} />
           <StudyControls
             onPrev={goPrev}

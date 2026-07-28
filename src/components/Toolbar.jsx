@@ -27,7 +27,7 @@ export default function Toolbar({
         type="button"
         onClick={onToggleTheme}
         aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-        className="rounded-lg border border-slate-300 p-2 text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+        className="rounded-lg border border-slate-300 p-2 text-slate-700 transition active:scale-95 active:transition-transform active:duration-100 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
       >
         {theme === "dark" ? (
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
@@ -43,7 +43,7 @@ export default function Toolbar({
       <button
         type="button"
         onClick={() => onLangChange(lang === "ar" ? "en" : "ar")}
-        className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+        className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition active:scale-95 active:transition-transform active:duration-100 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
       >
         {lang === "ar" ? "English" : "العربية"}
       </button>
@@ -52,11 +52,11 @@ export default function Toolbar({
         type="button"
         onClick={onExport}
         disabled={disabled}
-        className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+        className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition active:scale-95 active:transition-transform active:duration-100 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {t.exportJson}
       </button>
-      <label className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">
+      <label className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition active:scale-95 active:transition-transform active:duration-100 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">
         {t.importJson}
         <input
           type="file"
