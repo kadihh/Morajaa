@@ -11,15 +11,13 @@ export function isValidDeck(data) {
   );
 }
 
-let idCounter = 0;
-function makeId() {
-  idCounter += 1;
-  return `card-${Date.now()}-${idCounter}`;
+export function generateId() {
+  return crypto.randomUUID();
 }
 
 export function normalizeDeck(data) {
   return data.map((card) => ({
-    id: typeof card.id === "string" ? card.id : makeId(),
+    id: typeof card.id === "string" ? card.id : generateId(),
     front: card.front,
     back: card.back,
   }));
@@ -39,8 +37,14 @@ export function exportDeck(deck, filename = "morajaa-deck.json") {
   URL.revokeObjectURL(url);
 }
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
 export function importDeckFromFile(file) {
   return new Promise((resolve, reject) => {
+    if (file.size > MAX_FILE_SIZE) {
+      reject(new Error("File is too large (max 5 MB)."));
+      return;
+    }
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("Could not read file."));
     reader.onload = () => {

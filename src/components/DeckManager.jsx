@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { directionFor, isArabic } from "../utils/rtl.js";
+import { directionFor } from "../utils/rtl.js";
 
 export default function DeckManager({ cards, onAdd, onDelete }) {
   const [front, setFront] = useState("");
@@ -25,8 +25,9 @@ export default function DeckManager({ cards, onAdd, onDelete }) {
           dir={directionFor(front)}
           placeholder="Front (e.g. Hello)"
           rows={2}
+          maxLength={2000}
           className={`resize-none rounded-lg border border-slate-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
-            isArabic(front) ? "font-arabic text-right" : ""
+            directionFor(front) === "rtl" ? "font-arabic text-right" : ""
           }`}
         />
         <textarea
@@ -35,8 +36,9 @@ export default function DeckManager({ cards, onAdd, onDelete }) {
           dir={directionFor(back)}
           placeholder="Back (e.g. مرحباً)"
           rows={2}
+          maxLength={2000}
           className={`resize-none rounded-lg border border-slate-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
-            isArabic(back) ? "font-arabic text-right" : ""
+            directionFor(back) === "rtl" ? "font-arabic text-right" : ""
           }`}
         />
         <button
@@ -52,39 +54,43 @@ export default function DeckManager({ cards, onAdd, onDelete }) {
           Deck ({cards.length})
         </h2>
         <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto">
-          {cards.map((card, i) => (
-            <li
-              key={card.id ?? i}
-              className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-2"
-            >
-              <div className="min-w-0">
-                <p
-                  className={`truncate text-sm text-slate-700 ${
-                    isArabic(card.front) ? "font-arabic text-right" : ""
-                  }`}
-                  dir={directionFor(card.front)}
-                >
-                  {card.front}
-                </p>
-                <p
-                  className={`truncate text-xs text-slate-400 ${
-                    isArabic(card.back) ? "font-arabic text-right" : ""
-                  }`}
-                  dir={directionFor(card.back)}
-                >
-                  {card.back}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onDelete(card.id ?? i)}
-                aria-label="Delete card"
-                className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50"
+          {cards.map((card) => {
+            const frontDir = directionFor(card.front);
+            const backDir = directionFor(card.back);
+            return (
+              <li
+                key={card.id}
+                className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-2"
               >
-                Delete
-              </button>
-            </li>
-          ))}
+                <div className="min-w-0">
+                  <p
+                    className={`truncate text-sm text-slate-700 ${
+                      frontDir === "rtl" ? "font-arabic text-right" : ""
+                    }`}
+                    dir={frontDir}
+                  >
+                    {card.front}
+                  </p>
+                  <p
+                    className={`truncate text-xs text-slate-400 ${
+                      backDir === "rtl" ? "font-arabic text-right" : ""
+                    }`}
+                    dir={backDir}
+                  >
+                    {card.back}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onDelete(card.id)}
+                  aria-label="Delete card"
+                  className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                >
+                  Delete
+                </button>
+              </li>
+            );
+          })}
           {cards.length === 0 && (
             <li className="text-sm text-slate-400">No cards yet.</li>
           )}

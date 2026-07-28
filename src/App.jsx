@@ -1,18 +1,12 @@
 import { useEffect, useState } from "react";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
 import { DEFAULT_CARDS } from "./data/defaultCards.js";
-import { STORAGE_KEY, exportDeck, importDeckFromFile } from "./utils/io.js";
+import { STORAGE_KEY, exportDeck, importDeckFromFile, generateId } from "./utils/io.js";
 import Flashcard from "./components/Flashcard.jsx";
 import ProgressBar from "./components/ProgressBar.jsx";
 import StudyControls from "./components/StudyControls.jsx";
 import Toolbar from "./components/Toolbar.jsx";
 import DeckManager from "./components/DeckManager.jsx";
-
-let addCounter = 0;
-function withId(card) {
-  addCounter += 1;
-  return { id: `card-${Date.now()}-${addCounter}`, ...card };
-}
 
 export default function App() {
   const [deck, setDeck] = useLocalStorage(STORAGE_KEY, DEFAULT_CARDS);
@@ -20,12 +14,12 @@ export default function App() {
   const [importError, setImportError] = useState(null);
 
   useEffect(() => {
-    if (deck.length === 0) {
-      setIndex(0);
-    } else if (index >= deck.length) {
-      setIndex(deck.length - 1);
-    }
-  }, [deck.length, index]);
+    setIndex((prev) => {
+      if (deck.length === 0) return 0;
+      if (prev >= deck.length) return deck.length - 1;
+      return prev;
+    });
+  }, [deck.length]);
 
   const current = deck[index];
 
@@ -51,11 +45,11 @@ export default function App() {
   };
 
   const addCard = (card) => {
-    setDeck((d) => [...d, withId(card)]);
+    setDeck((d) => [...d, { id: generateId(), front: card.front, back: card.back }]);
   };
 
   const deleteCard = (id) => {
-    setDeck((d) => d.filter((c) => (c.id ?? null) !== id));
+    setDeck((d) => d.filter((c) => c.id !== id));
   };
 
   const handleExport = () => {

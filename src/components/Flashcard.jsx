@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { directionFor, isArabic } from "../utils/rtl.js";
+import { directionFor } from "../utils/rtl.js";
 
 export default function Flashcard({ card }) {
   const [flipped, setFlipped] = useState(false);
@@ -9,11 +9,21 @@ export default function Flashcard({ card }) {
   const frontDir = directionFor(card.front);
   const backDir = directionFor(card.back);
 
+  const handleFlip = () => setFlipped((v) => !v);
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleFlip();
+    }
+  };
+
   return (
     <div className="flip-scene w-full max-w-xl">
       <button
         type="button"
-        onClick={() => setFlipped((v) => !v)}
+        onClick={handleFlip}
+        onKeyDown={handleKeyDown}
         aria-label="Flip card"
         className={`flip-card relative block h-64 w-full cursor-pointer rounded-2xl shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
           flipped ? "is-flipped" : ""
@@ -25,7 +35,7 @@ export default function Flashcard({ card }) {
         >
           <span
             className={`text-3xl font-semibold text-slate-800 ${
-              isArabic(card.front) ? "font-arabic text-right" : ""
+              frontDir === "rtl" ? "font-arabic text-right" : ""
             }`}
           >
             {card.front}
@@ -37,7 +47,7 @@ export default function Flashcard({ card }) {
         >
           <span
             className={`text-3xl font-semibold text-white ${
-              isArabic(card.back) ? "font-arabic text-right" : ""
+              backDir === "rtl" ? "font-arabic text-right" : ""
             }`}
           >
             {card.back}
