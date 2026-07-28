@@ -1,3 +1,6 @@
+const BASE =
+  "rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40";
+
 export default function StudyControls({ onPrev, onNext, onShuffle, disabled }) {
   return (
     <div className="flex items-center justify-center gap-3">
@@ -5,7 +8,7 @@ export default function StudyControls({ onPrev, onNext, onShuffle, disabled }) {
         type="button"
         onClick={onPrev}
         disabled={disabled}
-        className="rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+        className={`${BASE} bg-slate-100 text-slate-700 hover:bg-slate-200`}
       >
         Previous
       </button>
@@ -13,7 +16,7 @@ export default function StudyControls({ onPrev, onNext, onShuffle, disabled }) {
         type="button"
         onClick={onShuffle}
         disabled={disabled}
-        className="rounded-lg bg-amber-100 px-4 py-2 text-sm font-medium text-amber-800 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-40"
+        className={`${BASE} bg-amber-100 text-amber-800 hover:bg-amber-200`}
       >
         Shuffle
       </button>
@@ -21,7 +24,7 @@ export default function StudyControls({ onPrev, onNext, onShuffle, disabled }) {
         type="button"
         onClick={onNext}
         disabled={disabled}
-        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+        className={`${BASE} bg-indigo-600 text-white hover:bg-indigo-700`}
       >
         Next
       </button>

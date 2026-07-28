@@ -1,7 +1,15 @@
 export default function Toolbar({ onExport, onImport, importError, disabled }) {
   const handleFile = (e) => {
     const file = e.target.files?.[0];
-    if (file) onImport(file);
+    if (file) {
+      // Belt-and-suspenders: accept attribute is advisory only,
+      // validate extension as defense-in-depth
+      if (!file.name.endsWith(".json") && file.type !== "application/json") {
+        onImport(Promise.reject(new Error("Please select a JSON file.")));
+      } else {
+        onImport(file);
+      }
+    }
     e.target.value = "";
   };
 

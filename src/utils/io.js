@@ -11,8 +11,13 @@ export function isValidDeck(data) {
   );
 }
 
+// Fallback for environments where crypto.randomUUID() is unavailable
+// (older browsers, non-secure contexts)
 export function generateId() {
-  return crypto.randomUUID();
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
 export function normalizeDeck(data) {
@@ -34,7 +39,9 @@ export function exportDeck(deck, filename = "morajaa-deck.json") {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  // Delay revocation to avoid race condition where browser hasn't
+  // started the download before the URL is invalidated
+  setTimeout(() => URL.revokeObjectURL(url), 100);
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;

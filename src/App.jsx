@@ -1,7 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
 import { DEFAULT_CARDS } from "./data/defaultCards.js";
-import { STORAGE_KEY, exportDeck, importDeckFromFile, generateId } from "./utils/io.js";
+import {
+  STORAGE_KEY,
+  exportDeck,
+  importDeckFromFile,
+  generateId,
+} from "./utils/io.js";
 import Flashcard from "./components/Flashcard.jsx";
 import ProgressBar from "./components/ProgressBar.jsx";
 import StudyControls from "./components/StudyControls.jsx";
@@ -9,7 +14,10 @@ import Toolbar from "./components/Toolbar.jsx";
 import DeckManager from "./components/DeckManager.jsx";
 
 export default function App() {
-  const [deck, setDeck] = useLocalStorage(STORAGE_KEY, DEFAULT_CARDS);
+  const [deck, setDeck, storageError] = useLocalStorage(
+    STORAGE_KEY,
+    DEFAULT_CARDS
+  );
   const [index, setIndex] = useState(0);
   const [importError, setImportError] = useState(null);
 
@@ -21,19 +29,26 @@ export default function App() {
     });
   }, [deck.length]);
 
+  // Auto-clear import error after 5 seconds
+  useEffect(() => {
+    if (!importError) return;
+    const timer = setTimeout(() => setImportError(null), 5000);
+    return () => clearTimeout(timer);
+  }, [importError]);
+
   const current = deck[index];
 
-  const goNext = () => {
+  const goNext = useCallback(() => {
     if (deck.length === 0) return;
     setIndex((i) => (i + 1) % deck.length);
-  };
+  }, [deck.length]);
 
-  const goPrev = () => {
+  const goPrev = useCallback(() => {
     if (deck.length === 0) return;
     setIndex((i) => (i - 1 + deck.length) % deck.length);
-  };
+  }, [deck.length]);
 
-  const shuffle = () => {
+  const shuffle = useCallback(() => {
     if (deck.length <= 1) return;
     const next = [...deck];
     for (let i = next.length - 1; i > 0; i--) {
@@ -42,21 +57,30 @@ export default function App() {
     }
     setDeck(next);
     setIndex(0);
-  };
+  }, [deck, setDeck]);
 
-  const addCard = (card) => {
-    setDeck((d) => [...d, { id: generateId(), front: card.front, back: card.back }]);
-  };
+  const addCard = useCallback(
+    (card) => {
+      setDeck((d) => [
+        ...d,
+        { id: generateId(), front: card.front, back: card.back },
+      ]);
+    },
+    [setDeck]
+  );
 
-  const deleteCard = (id) => {
-    setDeck((d) => d.filter((c) => c.id !== id));
-  };
+  const deleteCard = useCallback(
+    (id) => {
+      setDeck((d) => d.filter((c) => c.id !== id));
+    },
+    [setDeck]
+  );
 
-  const handleExport = () => {
+  const handleExport = useCallback(() => {
     exportDeck(deck);
-  };
+  }, [deck]);
 
-  const handleImport = async (file) => {
+  const handleImport = useCallback(async (file) => {
     setImportError(null);
     try {
       const imported = await importDeckFromFile(file);
@@ -65,7 +89,7 @@ export default function App() {
     } catch (err) {
       setImportError(err.message);
     }
-  };
+  }, [setDeck]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -81,9 +105,16 @@ export default function App() {
         </div>
       </header>
 
+      {storageError && (
+        <div className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-700">
+          Changes could not be saved. Your browser storage may be full or
+          disabled.
+        </div>
+      )}
+
       <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 lg:flex-row">
         <section className="flex flex-1 flex-col items-center gap-6">
-          <Flashcard key={current?.id ?? index} card={current} />
+          {current && <Flashcard key={current.id} card={current} />}
           <ProgressBar current={index + 1} total={deck.length} />
           <StudyControls
             onPrev={goPrev}

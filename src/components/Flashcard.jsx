@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { directionFor } from "../utils/rtl.js";
 
 export default function Flashcard({ card }) {
@@ -6,13 +6,13 @@ export default function Flashcard({ card }) {
 
   if (!card) return null;
 
-  const frontDir = directionFor(card.front);
-  const backDir = directionFor(card.back);
+  const frontDir = useMemo(() => directionFor(card.front), [card.front]);
+  const backDir = useMemo(() => directionFor(card.back), [card.back]);
 
   const handleFlip = () => setFlipped((v) => !v);
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter" || e.key === " ") {
+    if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
       e.preventDefault();
       handleFlip();
     }
@@ -24,7 +24,7 @@ export default function Flashcard({ card }) {
         type="button"
         onClick={handleFlip}
         onKeyDown={handleKeyDown}
-        aria-label="Flip card"
+        aria-label={`Flashcard: ${card.front}. Press Enter or Space to flip.`}
         className={`flip-card relative block h-64 w-full cursor-pointer rounded-2xl shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
           flipped ? "is-flipped" : ""
         }`}
