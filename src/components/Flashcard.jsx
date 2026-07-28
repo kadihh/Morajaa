@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { directionFor } from "../utils/rtl.js";
 
-export default function Flashcard({ card }) {
+export default function Flashcard({ card, t }) {
   const [flipped, setFlipped] = useState(false);
 
   if (!card) return null;
@@ -24,17 +24,17 @@ export default function Flashcard({ card }) {
         type="button"
         onClick={handleFlip}
         onKeyDown={handleKeyDown}
-        aria-label={`Flashcard: ${card.front}. Press Enter or Space to flip.`}
+        aria-label={t.flashcardLabel(card.front)}
         className={`flip-card relative block h-64 w-full cursor-pointer rounded-2xl shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
           flipped ? "is-flipped" : ""
         }`}
       >
         <div
-          className="flip-face absolute inset-0 flex items-center justify-center rounded-2xl bg-white p-8"
+          className="flip-face absolute inset-0 flex items-center justify-center rounded-2xl bg-white p-8 dark:bg-slate-800"
           dir={frontDir}
         >
           <span
-            className={`text-3xl font-semibold text-slate-800 ${
+            className={`text-3xl font-semibold text-slate-800 dark:text-slate-200 ${
               frontDir === "rtl" ? "font-arabic text-right" : ""
             }`}
           >

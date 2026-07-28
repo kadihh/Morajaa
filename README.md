@@ -9,10 +9,14 @@ Perfect for studying Arabic–English vocabulary (and any other pairs). Cards fl
 - **3D flip card** — click to reveal the back.
 - **Study controls** — Next, Previous, Shuffle.
 - **Progress tracker** — "Card X of N" with a visual bar.
-- **Creator sidebar** — add new cards and view/delete existing ones.
-- **LocalStorage persistence** — seeded with 3 Arabic–English sample cards on first load.
+- **Creator sidebar** — add new cards and delete existing ones.
+- **LocalStorage persistence** — deck survives page reloads.
 - **JSON import/export** — download the deck, or import a validated JSON file.
 - **RTL support** — Arabic text is auto-detected and rendered right-to-left.
+- **Dark mode** — toggle between light and dark themes (default: dark).
+- **Arabic-first UI** — default language is Arabic, switchable to English.
+- **Empty deck by default** — no sample cards; users build their own deck.
+- **Accessibility** — ARIA progress bar, keyboard navigation, `prefers-reduced-motion` support.
 
 ## Getting started
 
@@ -47,15 +51,19 @@ Invalid files are rejected with an inline error and do not replace the current d
 src/
   App.jsx                 # state + wiring
   main.jsx                # React entry
-  index.css              # Tailwind + flip-card styles
-  data/defaultCards.js   # seed deck
-  hooks/useLocalStorage.js
-  utils/rtl.js           # Arabic detection -> dir
-  utils/io.js            # validate / export / import
+  index.css               # Tailwind + flip-card styles
+  i18n.js                 # translation dictionary (en/ar) + useLanguage hook
+  data/defaultCards.js    # seed deck (empty by default)
+  hooks/
+    useLocalStorage.js    # localStorage persistence with optional validation
+    useDarkMode.js        # dark/light theme hook
+  utils/
+    rtl.js                # Arabic detection -> dir
+    io.js                 # validate / export / import
   components/
-    Flashcard.jsx        # 3D flip card
-    DeckManager.jsx      # add + list/delete
+    Flashcard.jsx         # 3D flip card
+    DeckManager.jsx       # add + list/delete (answers hidden)
     ProgressBar.jsx
     StudyControls.jsx
-    Toolbar.jsx          # export/import
+    Toolbar.jsx           # export/import + dark mode toggle + language switcher
 ```

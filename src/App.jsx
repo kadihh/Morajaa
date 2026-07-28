@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
+import { useLanguage } from "./i18n.js";
+import { useDarkMode } from "./hooks/useDarkMode.js";
 import { DEFAULT_CARDS } from "./data/defaultCards.js";
 import {
   STORAGE_KEY,
@@ -20,6 +22,13 @@ export default function App() {
   );
   const [index, setIndex] = useState(0);
   const [importError, setImportError] = useState(null);
+  const [lang, setLang, t] = useLanguage();
+  const [theme, toggleTheme] = useDarkMode();
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }, [lang]);
 
   useEffect(() => {
     setIndex((prev) => {
@@ -29,7 +38,6 @@ export default function App() {
     });
   }, [deck.length]);
 
-  // Auto-clear import error after 5 seconds
   useEffect(() => {
     if (!importError) return;
     const timer = setTimeout(() => setImportError(null), 5000);
@@ -92,44 +100,51 @@ export default function App() {
   }, [setDeck]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+      <header className="border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <h1 className="text-xl font-bold text-indigo-700">Morajaa</h1>
+          <h1 className="text-xl font-bold text-indigo-700 dark:text-indigo-400">
+            Morajaa
+          </h1>
           <Toolbar
             onExport={handleExport}
             onImport={handleImport}
             importError={importError}
             disabled={deck.length === 0}
+            t={t}
+            lang={lang}
+            onLangChange={setLang}
+            theme={theme}
+            onToggleTheme={toggleTheme}
           />
         </div>
       </header>
 
       {storageError && (
-        <div className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-700">
-          Changes could not be saved. Your browser storage may be full or
-          disabled.
+        <div className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+          {t.storageError}
         </div>
       )}
 
       <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 lg:flex-row">
         <section className="flex flex-1 flex-col items-center gap-6">
-          {current && <Flashcard key={current.id} card={current} />}
-          <ProgressBar current={index + 1} total={deck.length} />
+          {current && <Flashcard key={current.id} card={current} t={t} />}
+          <ProgressBar current={index + 1} total={deck.length} t={t} />
           <StudyControls
             onPrev={goPrev}
             onNext={goNext}
             onShuffle={shuffle}
             disabled={deck.length === 0}
+            t={t}
           />
           {deck.length === 0 && (
-            <p className="text-sm text-slate-400">
-              Your deck is empty. Add a card or import a JSON file.
+            <p className="text-sm text-slate-400 dark:text-slate-500">
+              {t.emptyDeck}
             </p>
           )}
         </section>
 
-        <DeckManager cards={deck} onAdd={addCard} onDelete={deleteCard} />
+        <DeckManager cards={deck} onAdd={addCard} onDelete={deleteCard} t={t} />
       </main>
     </div>
   );

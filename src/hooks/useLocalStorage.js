@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { isValidDeck } from "../utils/io.js";
 
-export function useLocalStorage(key, initialValue) {
+export function useLocalStorage(key, initialValue, validator = isValidDeck) {
   const [storageError, setStorageError] = useState(false);
 
   const [value, setValue] = useState(() => {
@@ -9,8 +9,7 @@ export function useLocalStorage(key, initialValue) {
       const stored = localStorage.getItem(key);
       if (stored === null) return initialValue;
       const parsed = JSON.parse(stored);
-      // Validate schema — fall back to initialValue if corrupted
-      if (!isValidDeck(parsed)) return initialValue;
+      if (validator && !validator(parsed)) return initialValue;
       return parsed;
     } catch {
       return initialValue;
@@ -22,7 +21,6 @@ export function useLocalStorage(key, initialValue) {
       localStorage.setItem(key, JSON.stringify(value));
       setStorageError(false);
     } catch {
-      // Signal persistence failure to the UI
       setStorageError(true);
     }
   }, [key, value]);
