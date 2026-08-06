@@ -9,6 +9,7 @@ JSON import/export.
 > away.
 
 ![Status](https://img.shields.io/badge/build-passing-brightgreen)
+[![Live](https://img.shields.io/badge/live-lamha.pages.dev-blue)](https://lamha.pages.dev)
 ![React](https://img.shields.io/badge/React-18-61dafb)
 ![Vite](https://img.shields.io/badge/Vite-5-646cff)
 
