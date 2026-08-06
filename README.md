@@ -16,7 +16,7 @@ JSON import/export.
 
 More apps by the same author:
 
-- **Morajaa · مراجعة** — this project: <https://github.com/zine-codes/lamha>
+- **Morajaa · مراجعة** — this project: <https://lamha.pages.dev>
 - All other apps: <https://zinedev.pages.dev>
 
 ## Features
@@ -107,7 +107,7 @@ src/
 ## Contact
 
 - Email: **send.zine@gmail.com**
-- GitHub: [github.com/zine-codes](https://github.com/zine-codes)
+- My other apps: <https://zinedev.pages.dev>
 
 ## License
 
