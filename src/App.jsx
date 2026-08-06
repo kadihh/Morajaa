@@ -14,6 +14,8 @@ import ProgressBar from "./components/ProgressBar.jsx";
 import StudyControls from "./components/StudyControls.jsx";
 import Toolbar from "./components/Toolbar.jsx";
 import DeckManager from "./components/DeckManager.jsx";
+import Footer from "./components/Footer.jsx";
+import InstallPrompt from "./components/InstallPrompt.jsx";
 
 export default function App() {
   const [deck, setDeck, storageError] = useLocalStorage(
@@ -31,18 +33,16 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
-    setIndex((prev) => {
-      if (deck.length === 0) return 0;
-      if (prev >= deck.length) return deck.length - 1;
-      return prev;
-    });
-  }, [deck.length]);
-
-  useEffect(() => {
     if (!importError) return;
     const timer = setTimeout(() => setImportError(null), 5000);
     return () => clearTimeout(timer);
   }, [importError]);
+
+  if (deck.length === 0 && index !== 0) {
+    setIndex(0);
+  } else if (deck.length > 0 && index >= deck.length) {
+    setIndex(deck.length - 1);
+  }
 
   const current = deck[index];
 
@@ -88,27 +88,31 @@ export default function App() {
     exportDeck(deck);
   }, [deck]);
 
-  const handleImport = useCallback(async (file) => {
-    setImportError(null);
-    try {
-      const imported = await importDeckFromFile(file);
-      setDeck(imported);
-      setIndex(0);
-    } catch (err) {
-      setImportError(err.message);
-    }
-  }, [setDeck]);
+  const handleImport = useCallback(
+    async (file) => {
+      setImportError(null);
+      try {
+        const imported = await importDeckFromFile(file);
+        setDeck(imported);
+        setIndex(0);
+      } catch (err) {
+        setImportError(t[err.message] || err.message);
+      }
+    },
+    [setDeck, t]
+  );
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
       <header className="border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <h1 className="text-xl font-bold text-indigo-700 dark:text-indigo-400">
             Morajaa
           </h1>
           <Toolbar
             onExport={handleExport}
             onImport={handleImport}
+            onImportError={setImportError}
             importError={importError}
             disabled={deck.length === 0}
             t={t}
@@ -154,6 +158,9 @@ export default function App() {
 
         <DeckManager cards={deck} onAdd={addCard} onDelete={deleteCard} t={t} />
       </main>
+
+      <Footer t={t} />
+      <InstallPrompt t={t} />
     </div>
   );
 }

@@ -8,10 +8,12 @@ Guidance for OpenCode (and other agents) working in this repo.
 - `npm run dev` — Vite dev server at http://localhost:5173.
 - `npm run build` — production build (verify this passes after changes).
 - `npm run preview` — serve the production build locally.
+- `npm run lint` — ESLint (flat config, `eslint.config.js`).
+- `npm run format` — Prettier write; `npm run format:check` to verify.
 
-No test suite is configured; verify changes via `npm run build` and a manual
-`npm run dev` check (flip, next/prev/shuffle, add/delete, export→import round-trip,
-dark mode toggle, language switch).
+No test suite is configured; verify changes via `npm run build` + `npm run lint`
+and a manual `npm run dev` check (flip, next/prev/shuffle, add/delete,
+export→import round-trip, dark mode toggle, language switch).
 
 ## Stack constraints
 

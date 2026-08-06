@@ -49,25 +49,21 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 export function importDeckFromFile(file) {
   return new Promise((resolve, reject) => {
     if (file.size > MAX_FILE_SIZE) {
-      reject(new Error("File is too large (max 5 MB)."));
+      reject(new Error("errTooLarge"));
       return;
     }
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not read file."));
+    reader.onerror = () => reject(new Error("errRead"));
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
         if (!isValidDeck(parsed)) {
-          reject(
-            new Error(
-              "Invalid deck: expected an array of objects with string 'front' and 'back'."
-            )
-          );
+          reject(new Error("errInvalidDeck"));
           return;
         }
         resolve(normalizeDeck(parsed));
       } catch {
-        reject(new Error("Invalid JSON file."));
+        reject(new Error("errInvalidJson"));
       }
     };
     reader.readAsText(file);

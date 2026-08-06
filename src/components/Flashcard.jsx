@@ -5,10 +5,10 @@ export default function Flashcard({ card, t, onNext, onPrev }) {
   const [flipped, setFlipped] = useState(false);
   const touchRef = useRef({ x: 0, y: 0 });
 
-  if (!card) return null;
+  const frontDir = useMemo(() => directionFor(card?.front), [card?.front]);
+  const backDir = useMemo(() => directionFor(card?.back), [card?.back]);
 
-  const frontDir = useMemo(() => directionFor(card.front), [card.front]);
-  const backDir = useMemo(() => directionFor(card.back), [card.back]);
+  if (!card) return null;
 
   const handleFlip = () => setFlipped((v) => !v);
 
