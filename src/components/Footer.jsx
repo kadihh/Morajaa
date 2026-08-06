@@ -16,29 +16,8 @@ export default function Footer({ t }) {
           >
             {t.contactEmail}
           </a>
-          <a
-            href="https://github.com/zine-codes"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={LINK_CLASS}
-          >
+          <a href="https://zinedev.pages.dev" className={LINK_CLASS}>
             {t.otherProjects}
-          </a>
-          <a
-            href="https://github.com/zine-codes/daftari"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={LINK_CLASS}
-          >
-            {t.linkDaftari}
-          </a>
-          <a
-            href="https://github.com/zine-codes/murih"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={LINK_CLASS}
-          >
-            {t.linkMurih}
           </a>
         </div>
       </div>

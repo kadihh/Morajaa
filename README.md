@@ -17,8 +17,7 @@ JSON import/export.
 More apps by the same author:
 
 - **Morajaa · مراجعة** — this project: <https://github.com/zine-codes/lamha>
-- **دفتري (Daftari)** — private RTL notes PWA: <https://github.com/zine-codes/daftari>
-- **مريح (Murih)** — turn PDFs into dark mode, 100% client-side: <https://github.com/zine-codes/murih>
+- All other apps: <https://zinedev.pages.dev>
 
 ## Features
 
@@ -38,8 +37,7 @@ More apps by the same author:
 
 ## Live demo
 
-> Demo URL coming soon — the project links in the footer will point to it once
-> deployed.
+> <https://lamha.pages.dev/>
 
 ## Getting started
 

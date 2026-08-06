@@ -18,7 +18,7 @@ import Footer from "./components/Footer.jsx";
 import InstallPrompt from "./components/InstallPrompt.jsx";
 
 export default function App() {
-  const [deck, setDeck, storageError] = useLocalStorage(
+  const [deck, setDeck, storageError, deckCorrupted] = useLocalStorage(
     STORAGE_KEY,
     DEFAULT_CARDS
   );
@@ -124,6 +124,11 @@ export default function App() {
         </div>
       </header>
 
+      {deckCorrupted && (
+        <div className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+          {t.corruptDeck}
+        </div>
+      )}
       {storageError && (
         <div className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
           {t.storageError}

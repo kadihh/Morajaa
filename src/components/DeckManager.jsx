@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { directionFor } from "../utils/rtl.js";
 
 export default function DeckManager({ cards, onAdd, onDelete, t }) {
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
   const [added, setAdded] = useState(false);
+  const addedTimer = useRef(null);
 
   const frontDir = useMemo(() => directionFor(front), [front]);
   const backDir = useMemo(() => directionFor(back), [back]);
@@ -19,7 +20,11 @@ export default function DeckManager({ cards, onAdd, onDelete, t }) {
       setFront("");
       setBack("");
       setAdded(true);
-      setTimeout(() => setAdded(false), 1500);
+      if (addedTimer.current) clearTimeout(addedTimer.current);
+      addedTimer.current = setTimeout(() => {
+        addedTimer.current = null;
+        setAdded(false);
+      }, 1500);
     },
     [front, back, onAdd]
   );
@@ -35,6 +40,7 @@ export default function DeckManager({ cards, onAdd, onDelete, t }) {
           onChange={(e) => setFront(e.target.value)}
           dir={frontDir}
           placeholder={t.frontPlaceholder}
+          aria-label={t.frontLabel}
           rows={2}
           maxLength={2000}
           className={`resize-none rounded-lg border border-slate-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 ${
@@ -46,6 +52,7 @@ export default function DeckManager({ cards, onAdd, onDelete, t }) {
           onChange={(e) => setBack(e.target.value)}
           dir={backDir}
           placeholder={t.backPlaceholder}
+          aria-label={t.backLabel}
           rows={2}
           maxLength={2000}
           className={`resize-none rounded-lg border border-slate-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 ${

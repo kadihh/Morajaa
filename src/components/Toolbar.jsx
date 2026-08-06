@@ -29,9 +29,7 @@ export default function Toolbar({
       <button
         type="button"
         onClick={onToggleTheme}
-        aria-label={
-          theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-        }
+        aria-label={t.toggleThemeAria(theme)}
         className="flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-300 p-2 text-slate-700 transition active:scale-95 active:transition-transform active:duration-100 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
       >
         {theme === "dark" ? (

@@ -1,20 +1,40 @@
 import { useEffect } from "react";
 import { useLocalStorage } from "./useLocalStorage.js";
 
+function systemDark() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  );
+}
+
 export function useDarkMode() {
-  const [theme, setTheme] = useLocalStorage("morajaa.theme", "dark", null);
+  const [theme, setTheme] = useLocalStorage(
+    "morajaa.theme",
+    null,
+    (v) => v === "dark" || v === "light"
+  );
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
+    const isDark = theme === "dark" || (theme === null && systemDark());
+    root.classList.toggle("dark", isDark);
+
+    if (theme !== null) return undefined;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => root.classList.toggle("dark", mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, [theme]);
 
   const toggleTheme = () =>
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    setTheme((prev) => {
+      const effective = prev === "dark" || (prev === null && systemDark());
+      return effective ? "light" : "dark";
+    });
 
-  return [theme, toggleTheme];
+  const effective =
+    theme === "dark" || (theme === null && systemDark()) ? "dark" : "light";
+
+  return [effective, toggleTheme];
 }

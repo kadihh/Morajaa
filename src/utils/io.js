@@ -20,12 +20,17 @@ export function generateId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
+// Always assign fresh ids on import. Preserving imported ids allows
+// duplicate ids into the deck (e.g. importing the same export twice),
+// which makes deleteCard remove every card sharing that id.
 export function normalizeDeck(data) {
-  return data.map((card) => ({
-    id: typeof card.id === "string" ? card.id : generateId(),
-    front: card.front,
-    back: card.back,
-  }));
+  const seen = new Set();
+  return data.map((card) => {
+    let id = typeof card.id === "string" ? card.id : generateId();
+    while (seen.has(id)) id = generateId();
+    seen.add(id);
+    return { id, front: card.front, back: card.back };
+  });
 }
 
 export function exportDeck(deck, filename = "morajaa-deck.json") {

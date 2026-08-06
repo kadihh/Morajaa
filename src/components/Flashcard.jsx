@@ -3,7 +3,7 @@ import { directionFor } from "../utils/rtl.js";
 
 export default function Flashcard({ card, t, onNext, onPrev }) {
   const [flipped, setFlipped] = useState(false);
-  const touchRef = useRef({ x: 0, y: 0 });
+  const touchRef = useRef(null);
 
   const frontDir = useMemo(() => directionFor(card?.front), [card?.front]);
   const backDir = useMemo(() => directionFor(card?.back), [card?.back]);
@@ -25,6 +25,7 @@ export default function Flashcard({ card, t, onNext, onPrev }) {
   };
 
   const onTouchEnd = (e) => {
+    if (!touchRef.current) return;
     const touch = e.changedTouches[0];
     const dx = touch.clientX - touchRef.current.x;
     const dy = touch.clientY - touchRef.current.y;
@@ -54,16 +55,18 @@ export default function Flashcard({ card, t, onNext, onPrev }) {
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         aria-label={t.flashcardLabel(card.front)}
+        aria-pressed={flipped}
         className={`flip-card relative block h-64 w-full cursor-pointer rounded-2xl shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
           flipped ? "is-flipped" : ""
         }`}
       >
         <div
-          className="flip-face absolute inset-0 flex items-center justify-center rounded-2xl bg-white p-8 dark:bg-slate-800"
+          aria-hidden={flipped}
+          className="flip-face absolute inset-0 flex items-center justify-center overflow-y-auto rounded-2xl bg-white p-8 dark:bg-slate-800"
           dir={frontDir}
         >
           <span
-            className={`text-3xl font-semibold text-slate-800 dark:text-slate-200 ${
+            className={`break-words whitespace-pre-wrap text-3xl font-semibold text-slate-800 dark:text-slate-200 ${
               frontDir === "rtl" ? "font-arabic text-right" : ""
             }`}
           >
@@ -71,11 +74,12 @@ export default function Flashcard({ card, t, onNext, onPrev }) {
           </span>
         </div>
         <div
-          className="flip-face flip-back absolute inset-0 flex items-center justify-center rounded-2xl bg-indigo-600 p-8"
+          aria-hidden={!flipped}
+          className="flip-face flip-back absolute inset-0 flex items-center justify-center overflow-y-auto rounded-2xl bg-indigo-600 p-8"
           dir={backDir}
         >
           <span
-            className={`text-3xl font-semibold text-white ${
+            className={`break-words whitespace-pre-wrap text-3xl font-semibold text-white ${
               backDir === "rtl" ? "font-arabic text-right" : ""
             }`}
           >
@@ -83,6 +87,9 @@ export default function Flashcard({ card, t, onNext, onPrev }) {
           </span>
         </div>
       </button>
+      <span className="sr-only" role="status" aria-live="polite">
+        {flipped ? card.back : card.front}
+      </span>
     </div>
   );
 }
