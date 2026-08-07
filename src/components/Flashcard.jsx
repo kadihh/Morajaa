@@ -13,7 +13,7 @@ export default function Flashcard({ card, t, onNext, onPrev }) {
   const handleFlip = () => setFlipped((v) => !v);
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+    if (e.key === "Escape") {
       e.preventDefault();
       handleFlip();
     }
@@ -54,7 +54,7 @@ export default function Flashcard({ card, t, onNext, onPrev }) {
         onKeyDown={handleKeyDown}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
-        aria-label={t.flashcardLabel(card.front)}
+        aria-label={t.flashcardLabel(flipped ? card.back : card.front)}
         aria-pressed={flipped}
         className={`flip-card relative block h-64 w-full cursor-pointer rounded-2xl shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
           flipped ? "is-flipped" : ""
@@ -88,7 +88,7 @@ export default function Flashcard({ card, t, onNext, onPrev }) {
         </div>
       </button>
       <span className="sr-only" role="status" aria-live="polite">
-        {flipped ? card.back : card.front}
+        {t.cardShowing(flipped)}
       </span>
     </div>
   );

@@ -9,23 +9,76 @@ const PRECACHE_ASSETS = [
   "/apple-touch-icon.png",
 ];
 
+// Vite emits hashed files under /assets/ and references them from the
+// served index.html. Parse those URLs so the whole app shell can be
+// precached and the app works offline from the very first visit.
+const ASSET_PATTERN = /\/assets\/[^"'\s]+/g;
+
+async function precacheAppShell() {
+  const cache = await caches.open(CACHE_NAME);
+  // Add each asset individually so one missing file can't abort the install.
+  await Promise.all(PRECACHE_ASSETS.map((u) => cache.add(u).catch(() => {})));
+  try {
+    const res = await fetch("/", { cache: "no-cache" });
+    if (res.ok) {
+      const html = await res.text();
+      const urls = html.match(ASSET_PATTERN) || [];
+      await Promise.all(urls.map((u) => cache.add(u).catch(() => {})));
+    }
+  } catch {
+    // The manually precached shell above still provides basic offline use.
+  }
+}
+
+async function currentAssetUrls() {
+  try {
+    const res = await fetch("/", { cache: "no-cache" });
+    if (res.ok) {
+      const html = await res.text();
+      return html.match(ASSET_PATTERN) || [];
+    }
+  } catch {
+    return [];
+  }
+  return [];
+}
+
 self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS))
-  );
+  e.waitUntil(precacheAppShell());
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-        )
-      )
-      .then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+      );
+      // Drop hashed assets from previous deploys that are no longer
+      // referenced, so the runtime cache doesn't grow without bound.
+      // Only prune when the current asset set is known; if the network
+      // check fails, keep everything (stale entries are safer than
+      // deleting live ones). Same-origin entries only — cross-origin
+      // cached responses (e.g. Google Fonts) are always kept.
+      const assetUrls = await currentAssetUrls();
+      if (assetUrls.length > 0) {
+        const keep = new Set([...PRECACHE_ASSETS, ...assetUrls]);
+        const cache = await caches.open(CACHE_NAME);
+        const requests = await cache.keys();
+        await Promise.all(
+          requests
+            .filter((req) => {
+              if (new URL(req.url).origin !== self.location.origin) {
+                return false;
+              }
+              return !keep.has(new URL(req.url).pathname);
+            })
+            .map((req) => cache.delete(req))
+        );
+      }
+      await self.clients.claim();
+    })()
   );
 });
 
@@ -43,11 +96,15 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+          }
           return res;
         })
-        .catch(() => caches.match(request))
+        .catch(() =>
+          caches.match(request).then((cached) => cached || caches.match("/"))
+        )
     );
     return;
   }
@@ -58,8 +115,10 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+          }
           return res;
         })
         .catch(() =>

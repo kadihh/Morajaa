@@ -13,7 +13,7 @@ Guidance for OpenCode (and other agents) working in this repo.
 
 No test suite is configured; verify changes via `npm run build` + `npm run lint`
 and a manual `npm run dev` check (flip, next/prev/shuffle, add/delete,
-export→import round-trip, dark mode toggle, language switch).
+export→import round-trip, dark mode toggle).
 
 ## Stack constraints
 
@@ -28,8 +28,9 @@ export→import round-trip, dark mode toggle, language switch).
 
 - **LocalStorage keys:**
   - `morajaa.deck` — the flashcard deck (see `src/utils/io.js` `STORAGE_KEY`).
-  - `morajaa.lang` — UI language (`"ar"` or `"en"`, default `"ar"`).
   - `morajaa.theme` — color theme (`"dark"` or `"light"`, default `"dark"`).
+  - `morajaa.installDismissed` — `"1"` once the user dismisses the install
+    prompt (see `src/components/InstallPrompt.jsx`).
 - **The deck starts empty.** `src/data/defaultCards.js` exports `[]`. Users build
   their deck via the sidebar or JSON import.
 - **RTL is auto-detected per card face** via Arabic Unicode ranges in
@@ -44,11 +45,11 @@ export→import round-trip, dark mode toggle, language switch).
 - **Dark mode** uses Tailwind's `darkMode: "class"` strategy. A blocking
   `<script>` in `index.html` reads `morajaa.theme` from localStorage and applies
   the `dark` class before React mounts to prevent a flash.
-- **Language switching** is handled by `src/i18n.js` (`useLanguage` hook). The
-  `<html>` `lang` and `dir` attributes are set dynamically via a `useEffect` in
-  `App.jsx`. The blocking script in `index.html` also sets `dir` on initial load.
+- **The UI is Arabic-only (RTL).** All strings live in `src/i18n.js` as a single
+  exported `t` object; `<html lang="ar" dir="rtl">` is set statically in
+  `index.html`. Do not add a language switcher or second locale.
 - **`useLocalStorage` accepts an optional third `validator` parameter.** Pass
-  `null` for non-deck data (language, theme). The default validator is
+  `null` for non-deck data (theme). The default validator is
   `isValidDeck` for backward compatibility.
 - **Deck card list shows only the front face.** The back/answer is hidden in
   the `DeckManager` sidebar list to avoid spoilers.
@@ -58,8 +59,8 @@ export→import round-trip, dark mode toggle, language switch).
 - One component per file under `src/components`, default-exported.
 - Cards are plain objects `{ id, front, back }`; `id` is optional in seed data
   but always present after normalization.
-- All UI strings live in `src/i18n.js` (`en` / `ar` keys). Components receive
-  `t` (the strings object) as a prop from `App.jsx`. Never hardcode user-facing
-  text in components.
+- All UI strings live in `src/i18n.js` (single Arabic `t` object). Components
+  receive `t` (the strings object) as a prop from `App.jsx`. Never hardcode
+  user-facing text in components.
 - Dark mode classes use Tailwind's `dark:` prefix. Every color class that
   changes between themes must have a `dark:` variant.

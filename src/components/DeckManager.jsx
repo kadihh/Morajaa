@@ -1,7 +1,14 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { directionFor } from "../utils/rtl.js";
 
-export default function DeckManager({ cards, onAdd, onDelete, t }) {
+export default function DeckManager({
+  cards,
+  onAdd,
+  onDelete,
+  onSelect,
+  currentIndex,
+  t,
+}) {
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
   const [added, setAdded] = useState(false);
@@ -74,20 +81,25 @@ export default function DeckManager({ cards, onAdd, onDelete, t }) {
         <ul className="no-scrollbar flex max-h-72 flex-col gap-2 overflow-y-auto">
           {cards.map((card, i) => {
             const cardFrontDir = directionFor(card.front);
+            const isCurrent = i === currentIndex;
             return (
               <li
                 key={card.id}
-                className="animate-fade-in-up flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700"
+                className="animate-fade-in-up flex items-center gap-2 rounded-lg border border-slate-200 p-1.5 dark:border-slate-700"
                 style={{ animationDelay: `${Math.min(i * 30, 300)}ms` }}
               >
-                <p
-                  className={`min-w-0 truncate text-sm text-slate-700 dark:text-slate-300 ${
-                    cardFrontDir === "rtl" ? "font-arabic text-right" : ""
-                  }`}
+                <button
+                  type="button"
+                  onClick={() => onSelect?.(i)}
                   dir={cardFrontDir}
+                  className={`min-w-0 flex-1 truncate rounded-md p-1.5 text-start text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                    isCurrent
+                      ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300"
+                      : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
+                  } ${cardFrontDir === "rtl" ? "font-arabic" : ""}`}
                 >
                   {card.front}
-                </p>
+                </button>
                 <button
                   type="button"
                   onClick={() => onDelete(card.id)}

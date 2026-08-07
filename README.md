@@ -1,12 +1,11 @@
 # Morajaa · مراجعة — Flashcard Review
 
-A modern, production-ready bilingual flashcard app built with **React + Vite +
+A modern, production-ready flashcard app built with **React + Vite +
 Tailwind CSS**. Study Arabic–English vocabulary (or any other pairs): cards flip
 in 3D, your deck persists to LocalStorage, and you can back it up or share it via
 JSON import/export.
 
-> **Arabic-first**: the default UI language is Arabic (RTL), with English one tap
-> away.
+> **Arabic UI**: the interface is Arabic (RTL).
 
 ![Status](https://img.shields.io/badge/build-passing-brightgreen)
 [![Live](https://img.shields.io/badge/live-lamha.pages.dev-blue)](https://lamha.pages.dev)
@@ -30,7 +29,7 @@ More apps by the same author:
 - **JSON import/export** — download the deck, or import a validated JSON file.
 - **RTL support** — Arabic text is auto-detected and rendered right-to-left.
 - **Dark / light mode** — toggle between themes (default: dark, no flash on load).
-- **Arabic-first UI** — Arabic is the default language; switch to English anytime.
+- **Arabic UI** — right-to-left interface.
 - **PWA** — installable, works offline via a service worker.
 - **Responsive** — mobile-first layout down to small phones.
 - **Accessibility** — ARIA progress bar, keyboard navigation, `prefers-reduced-motion` support.
@@ -87,7 +86,7 @@ src/
   App.jsx                 # state + wiring
   main.jsx                # React entry + service worker registration
   index.css               # Tailwind + flip-card styles
-  i18n.js                 # translation dictionary (en/ar) + useLanguage hook
+  i18n.js                 # Arabic UI strings (single `t` object)
   data/defaultCards.js    # seed deck (empty by default)
   hooks/
     useLocalStorage.js    # localStorage persistence with optional validation
@@ -100,7 +99,7 @@ src/
     DeckManager.jsx       # add + list/delete (answers hidden)
     ProgressBar.jsx
     StudyControls.jsx
-    Toolbar.jsx           # export/import + dark mode toggle + language switcher
+    Toolbar.jsx           # export/import + dark mode toggle
     InstallPrompt.jsx     # "Install app" prompt (beforeinstallprompt)
     Footer.jsx            # contact + other-projects links
 ```

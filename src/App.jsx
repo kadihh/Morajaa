@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
-import { useLanguage } from "./i18n.js";
+import { t } from "./i18n.js";
 import { useDarkMode } from "./hooks/useDarkMode.js";
 import { DEFAULT_CARDS } from "./data/defaultCards.js";
 import {
@@ -24,13 +24,7 @@ export default function App() {
   );
   const [index, setIndex] = useState(0);
   const [importError, setImportError] = useState(null);
-  const [lang, setLang, t] = useLanguage();
   const [theme, toggleTheme] = useDarkMode();
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  }, [lang]);
 
   useEffect(() => {
     if (!importError) return;
@@ -93,13 +87,16 @@ export default function App() {
       setImportError(null);
       try {
         const imported = await importDeckFromFile(file);
+        if (deck.length > 0 && !window.confirm(t.confirmImport(deck.length))) {
+          return;
+        }
         setDeck(imported);
         setIndex(0);
       } catch (err) {
         setImportError(t[err.message] || err.message);
       }
     },
-    [setDeck, t]
+    [setDeck, deck.length]
   );
 
   return (
@@ -116,8 +113,6 @@ export default function App() {
             importError={importError}
             disabled={deck.length === 0}
             t={t}
-            lang={lang}
-            onLangChange={setLang}
             theme={theme}
             onToggleTheme={toggleTheme}
           />
@@ -161,7 +156,14 @@ export default function App() {
           )}
         </section>
 
-        <DeckManager cards={deck} onAdd={addCard} onDelete={deleteCard} t={t} />
+        <DeckManager
+          cards={deck}
+          currentIndex={index}
+          onAdd={addCard}
+          onDelete={deleteCard}
+          onSelect={setIndex}
+          t={t}
+        />
       </main>
 
       <Footer t={t} />

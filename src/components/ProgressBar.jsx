@@ -14,6 +14,7 @@ export default function ProgressBar({ current, total, t }) {
         aria-valuenow={current}
         aria-valuemin={0}
         aria-valuemax={total}
+        aria-valuetext={t.cardOf(current, total)}
         className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
       >
         <div

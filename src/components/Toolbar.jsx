@@ -5,8 +5,6 @@ export default function Toolbar({
   importError,
   disabled,
   t,
-  lang,
-  onLangChange,
   theme,
   onToggleTheme,
 }) {
@@ -15,7 +13,7 @@ export default function Toolbar({
   const handleFile = (e) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (!file.name.endsWith(".json") && file.type !== "application/json") {
+      if (!file.name.toLowerCase().endsWith(".json")) {
         onImportError(t.selectJson);
       } else {
         onImport(file);
@@ -55,14 +53,6 @@ export default function Toolbar({
             />
           </svg>
         )}
-      </button>
-
-      <button
-        type="button"
-        onClick={() => onLangChange(lang === "ar" ? "en" : "ar")}
-        className={btnBase}
-      >
-        {lang === "ar" ? "English" : "العربية"}
       </button>
 
       <button

@@ -4,10 +4,7 @@ const LINK_CLASS =
 export default function Footer({ t }) {
   return (
     <footer className="border-t border-slate-200 bg-white py-6 dark:border-slate-700 dark:bg-slate-800">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-sm text-slate-500 dark:text-slate-400 sm:flex-row">
-        <p>
-          © {new Date().getFullYear()} Morajaa · {t.footerRights}
-        </p>
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-3 px-4 text-sm text-slate-500 dark:text-slate-400 sm:flex-row">
         <div className="flex flex-wrap items-center justify-center gap-4">
           <a
             href={`mailto:${t.contactEmail}`}
