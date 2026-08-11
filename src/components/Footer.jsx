@@ -13,7 +13,12 @@ export default function Footer({ t }) {
           >
             {t.contactEmail}
           </a>
-          <a href="https://zinedev.pages.dev" className={LINK_CLASS}>
+          <a
+            href="https://zinedev.pages.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={LINK_CLASS}
+          >
             {t.otherProjects}
           </a>
         </div>

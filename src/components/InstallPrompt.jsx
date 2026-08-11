@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const DISMISS_KEY = "morajaa.installDismissed";
+const DISMISS_KEY = "lamha.installDismissed";
 
 export default function InstallPrompt({ t }) {
   const [deferred, setDeferred] = useState(null);

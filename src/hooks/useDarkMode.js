@@ -11,11 +11,7 @@ function systemDark() {
 const isThemeValue = (v) => v === "dark" || v === "light";
 
 export function useDarkMode() {
-  const [theme, setTheme] = useLocalStorage(
-    "morajaa.theme",
-    null,
-    isThemeValue
-  );
+  const [theme, setTheme] = useLocalStorage("lamha.theme", null, isThemeValue);
 
   useEffect(() => {
     const root = document.documentElement;

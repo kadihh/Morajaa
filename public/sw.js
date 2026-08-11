@@ -1,7 +1,8 @@
-const CACHE_NAME = "morajaa-v2";
+const CACHE_NAME = "lamha-v1";
 const PRECACHE_ASSETS = [
   "/",
   "/index.html",
+  "/theme.js",
   "/manifest.json",
   "/favicon.svg",
   "/icon-192.png",

@@ -1,4 +1,4 @@
-export const STORAGE_KEY = "morajaa.deck";
+export const STORAGE_KEY = "lamha.deck";
 
 export function isValidDeck(data) {
   if (!Array.isArray(data)) return false;
@@ -20,20 +20,21 @@ export function generateId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-// Always assign fresh ids on import. Preserving imported ids allows
-// duplicate ids into the deck (e.g. importing the same export twice),
-// which makes deleteCard remove every card sharing that id.
+// Always assign fresh ids on import. Preserving ids from a previously
+// exported file would allow duplicate ids into the deck (e.g. importing
+// the same export twice), which makes deleteCard remove every card that
+// shares the id.
 export function normalizeDeck(data) {
   const seen = new Set();
   return data.map((card) => {
-    let id = typeof card.id === "string" ? card.id : generateId();
+    let id = generateId();
     while (seen.has(id)) id = generateId();
     seen.add(id);
     return { id, front: card.front, back: card.back };
   });
 }
 
-export function exportDeck(deck, filename = "morajaa-deck.json") {
+export function exportDeck(deck, filename = "lamha-deck.json") {
   const blob = new Blob([JSON.stringify(deck, null, 2)], {
     type: "application/json",
   });

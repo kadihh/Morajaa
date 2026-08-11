@@ -62,11 +62,11 @@ export default function Flashcard({ card, t, onNext, onPrev }) {
       >
         <div
           aria-hidden={flipped}
-          className="flip-face absolute inset-0 flex items-center justify-center overflow-y-auto rounded-2xl bg-white p-8 dark:bg-slate-800"
+          className="flip-face absolute inset-0 flex overflow-y-auto rounded-2xl bg-white p-8 dark:bg-slate-800"
           dir={frontDir}
         >
           <span
-            className={`break-words whitespace-pre-wrap text-3xl font-semibold text-slate-800 dark:text-slate-200 ${
+            className={`m-auto break-words whitespace-pre-wrap text-3xl font-semibold text-slate-800 dark:text-slate-200 ${
               frontDir === "rtl" ? "font-arabic text-right" : ""
             }`}
           >
@@ -75,11 +75,11 @@ export default function Flashcard({ card, t, onNext, onPrev }) {
         </div>
         <div
           aria-hidden={!flipped}
-          className="flip-face flip-back absolute inset-0 flex items-center justify-center overflow-y-auto rounded-2xl bg-indigo-600 p-8"
+          className="flip-face flip-back absolute inset-0 flex overflow-y-auto rounded-2xl bg-indigo-600 p-8"
           dir={backDir}
         >
           <span
-            className={`break-words whitespace-pre-wrap text-3xl font-semibold text-white ${
+            className={`m-auto break-words whitespace-pre-wrap text-3xl font-semibold text-white ${
               backDir === "rtl" ? "font-arabic text-right" : ""
             }`}
           >

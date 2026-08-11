@@ -1,8 +1,8 @@
-# Morajaa · مراجعة — Flashcard Review
+# Lamha · لمحة — Flashcard Review
 
 A modern, production-ready flashcard app built with **React + Vite +
-Tailwind CSS**. Study Arabic–English vocabulary (or any other pairs): cards flip
-in 3D, your deck persists to LocalStorage, and you can back it up or share it via
+Tailwind CSS**. Study vocabulary (or any other pairs): cards flip in 3D,
+your deck persists to LocalStorage, and you can back it up or share it via
 JSON import/export.
 
 > **Arabic UI**: the interface is Arabic (RTL).
@@ -16,7 +16,7 @@ JSON import/export.
 
 More apps by the same author:
 
-- **Morajaa · مراجعة** — this project: <https://lamha.pages.dev>
+- **Lamha · لمحة** — this project: <https://lamha.pages.dev>
 - All other apps: <https://zinedev.pages.dev>
 
 ## Features
@@ -60,6 +60,20 @@ npm run lint
 npm run format
 ```
 
+Tests (Vitest + React Testing Library, jsdom):
+
+```bash
+npm test          # single run
+npm run test:watch
+```
+
+## Storage
+
+The deck, theme, and install-prompt dismissal live in LocalStorage under
+`lamha.deck`, `lamha.theme`, and `lamha.installDismissed`. On first launch
+after an upgrade, legacy `morajaa.*` keys are migrated automatically, so no
+data is lost.
+
 ## JSON import schema
 
 Imported files must be a JSON **array** of objects, each with string `front` and
@@ -78,13 +92,16 @@ Import **replaces** (does not merge) the existing deck.
 - **Tailwind CSS 3.4** — utility-first styling with `dark:` class strategy.
 - **LocalStorage** — custom `useLocalStorage` hook, no state library.
 - **PWA** — hand-rolled `manifest.json` + `sw.js` (no plugin), installable offline.
+- **Vitest + Testing Library** — unit and component tests in jsdom.
+- **CSP** — a Content-Security-Policy meta is injected into the production
+  build (dev is untouched so HMR keeps working).
 
 ## Project structure
 
 ```
 src/
   App.jsx                 # state + wiring
-  main.jsx                # React entry + service worker registration
+  main.jsx                # React entry + legacy storage migration + SW registration
   index.css               # Tailwind + flip-card styles
   i18n.js                 # Arabic UI strings (single `t` object)
   data/defaultCards.js    # seed deck (empty by default)
@@ -94,6 +111,9 @@ src/
   utils/
     rtl.js                # Arabic detection -> dir
     io.js                 # validate / export / import
+    migrate.js            # one-time morajaa.* -> lamha.* key migration
+  test/
+    setup.js              # jest-dom matchers + matchMedia stub
   components/
     Flashcard.jsx         # 3D flip card
     DeckManager.jsx       # add + list/delete (answers hidden)
@@ -102,6 +122,11 @@ src/
     Toolbar.jsx           # export/import + dark mode toggle
     InstallPrompt.jsx     # "Install app" prompt (beforeinstallprompt)
     Footer.jsx            # contact + other-projects links
+  *.test.js(x)            # colocated unit + component tests
+public/
+  theme.js                # blocking no-flash theme script (external, CSP-safe)
+  manifest.json           # PWA manifest
+  sw.js                   # service worker
 ```
 
 ## Contact

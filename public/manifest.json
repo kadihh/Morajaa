@@ -1,7 +1,7 @@
 {
-  "name": "Morajaa · Flashcard Review",
-  "short_name": "Morajaa",
-  "description": "A bilingual flashcard review app with Arabic-English support",
+  "name": "لمحة - بطاقات تعليمية",
+  "short_name": "لمحة",
+  "description": "تطبيق بطاقات تعليمية: ذاكر بطاقاتك مع حفظ تلقائي وتصدير واستيراد.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",

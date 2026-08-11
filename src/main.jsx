@@ -1,7 +1,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
+import { migrateLegacyKeys } from "./utils/migrate.js";
 import "./index.css";
+
+migrateLegacyKeys();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

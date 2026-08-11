@@ -32,13 +32,8 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [importError]);
 
-  if (deck.length === 0 && index !== 0) {
-    setIndex(0);
-  } else if (deck.length > 0 && index >= deck.length) {
-    setIndex(deck.length - 1);
-  }
-
-  const current = deck[index];
+  const safeIndex = deck.length === 0 ? 0 : Math.min(index, deck.length - 1);
+  const current = deck[safeIndex];
 
   const goNext = useCallback(() => {
     if (deck.length === 0) return;
@@ -104,7 +99,7 @@ export default function App() {
       <header className="border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <h1 className="text-xl font-bold text-indigo-700 dark:text-indigo-400">
-            Morajaa
+            لمحة
           </h1>
           <Toolbar
             onExport={handleExport}
@@ -141,7 +136,7 @@ export default function App() {
               onPrev={goPrev}
             />
           )}
-          <ProgressBar current={index + 1} total={deck.length} t={t} />
+          <ProgressBar current={safeIndex + 1} total={deck.length} t={t} />
           <StudyControls
             onPrev={goPrev}
             onNext={goNext}
@@ -158,7 +153,7 @@ export default function App() {
 
         <DeckManager
           cards={deck}
-          currentIndex={index}
+          currentIndex={safeIndex}
           onAdd={addCard}
           onDelete={deleteCard}
           onSelect={setIndex}

@@ -1,34 +1,30 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { isValidDeck } from "../utils/io.js";
 
+function readStored(key, initialValue, validator) {
+  try {
+    const stored = localStorage.getItem(key);
+    if (stored === null) return { value: initialValue, invalid: false };
+    const parsed = JSON.parse(stored);
+    if (validator && !validator(parsed)) {
+      return { value: initialValue, invalid: true };
+    }
+    return { value: parsed, invalid: false };
+  } catch {
+    return { value: initialValue, invalid: false };
+  }
+}
+
 export function useLocalStorage(key, initialValue, validator = isValidDeck) {
   const [storageError, setStorageError] = useState(false);
 
-  const valueRef = useRef(initialValue);
+  const [stored, setStored] = useState(() =>
+    readStored(key, initialValue, validator)
+  );
+  const { value, invalid: invalidStored } = stored;
 
-  const [value, setValue] = useState(() => {
-    try {
-      const stored = localStorage.getItem(key);
-      if (stored === null) return initialValue;
-      const parsed = JSON.parse(stored);
-      if (validator && !validator(parsed)) return initialValue;
-      return parsed;
-    } catch {
-      return initialValue;
-    }
-  });
+  const valueRef = useRef(value);
   valueRef.current = value;
-
-  const [invalidStored, setInvalidStored] = useState(() => {
-    try {
-      const stored = localStorage.getItem(key);
-      if (stored === null) return false;
-      const parsed = JSON.parse(stored);
-      return Boolean(validator && !validator(parsed));
-    } catch {
-      return false;
-    }
-  });
 
   // Skip persisting `null` (means "no explicit value", e.g. theme that
   // should follow the system preference) and never silently overwrite
@@ -44,8 +40,10 @@ export function useLocalStorage(key, initialValue, validator = isValidDeck) {
   }, [key, value, invalidStored]);
 
   const setValueSafe = useCallback((next) => {
-    setInvalidStored(false);
-    setValue(next);
+    setStored((current) => ({
+      value: typeof next === "function" ? next(current.value) : next,
+      invalid: false,
+    }));
   }, []);
 
   // Keep multiple open tabs in sync: when another tab writes to this key,
@@ -65,8 +63,7 @@ export function useLocalStorage(key, initialValue, validator = isValidDeck) {
           }
           return;
         }
-        setInvalidStored(false);
-        setValue(parsed);
+        setStored({ value: parsed, invalid: false });
       } catch {
         // Ignore malformed writes from other tabs.
       }

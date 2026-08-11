@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { directionFor } from "../utils/rtl.js";
 
 export default function DeckManager({
@@ -13,6 +13,8 @@ export default function DeckManager({
   const [back, setBack] = useState("");
   const [added, setAdded] = useState(false);
   const addedTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(addedTimer.current), []);
 
   const frontDir = useMemo(() => directionFor(front), [front]);
   const backDir = useMemo(() => directionFor(back), [back]);
